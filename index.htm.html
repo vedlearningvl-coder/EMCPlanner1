@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Execution Mastery Club — Mobile Planner | VED Education</title>
+  <style>
+    /* ==========================================================================
+       1. MOBILE-FIRST DESIGN TOKENS & SAFE-AREA SYSTEM
+       ========================================================================== */
+    :root {
+      --bg-app: #090e1a;
+      --bg-surface: #111827;
+      --bg-surface-2: #182236;
+      --bg-input: #0b1220;
+      --border: #25334d;
+      --border-strong: #374a6d;
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.16);
+      --sky: #38bdf8;
+      --sky-bg: rgba(56, 189, 248, 0.16);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.16);
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    body.light-mode {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-2: #f8fafc;
+      --bg-input: #ffffff;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text-main: #0f172a;
+      --text-sub: #334155;
+      --text-muted: #64748b;
+
+      --emerald: #059669;
+      --emerald-bg: rgba(5, 150, 105, 0.12);
+      --sky: #0284c7;
+      --sky-bg: rgba(2, 132, 199, 0.12);
+      --amber: #d97706;
+      --amber-bg: rgba(217, 119, 6, 0.12);
+      --rose: #e11d48;
+      --rose-bg: rgba(225, 29, 72, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* CRITICAL iOS SAFARI FIX: Minimum 16px font on ALL form controls prevents auto-zoom on tap */
+    input, textarea, select {
+      font-size: 16px !important;
+      font-family: inherit;
+      color: var(--text-main);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      width: 100%;
+      min-height: 44px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--sky);
+      box-shadow: 0 0 0 3px var(--sky-bg);
+    }
+
+    /* ==========================================================================
+       2. STICKY TOP COMMAND & SCORE BAR
+       ========================================================================== */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + var(--safe-top)) 14px 10px 14px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .top-bar-inner {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .brand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .brand-title-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-name {
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ved-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .top-right-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .streak-chip {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--amber);
+      background: var(--amber-bg);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 5px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      min-width: 40px;
+      min-height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface-2);
+      color: var(--text-main);
+      font-size: 1rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Date Bar + Live Animated Score Pill */
+    .status-strip {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .date-stepper {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .date-stepper input[type="date"] {
+      padding: 7px 8px;
+      min-height: 40px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .live-score-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 11px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-strong);
+      min-height: 40px;
+      cursor: pointer;
+    }
+
+    .score-num {
+      font-size: 1.15rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .grade-chip {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .g-A { background: var(--emerald-bg); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.45); }
+    .g-B { background: var(--sky-bg); color: var(--sky); border: 1px solid rgba(56, 189, 248, 0.45); }
+    .g-C { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.45); }
+    .g-R { background: var(--rose-bg); color: var(--rose); border: 1px solid rgba(244, 63, 94, 0.45); }
+
+    /* Preview Sandbox Warning Banner (Shown only if localStorage is blocked by QuickLook/WebView) */
+    .sandbox-banner {
+      display: none;
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-bg);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--amber);
+      font-size: 0.76rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .sandbox-banner.visible {
+      display: block;
+    }
+
+    /* ==========================================================================
+       3. MAIN SCROLLABLE VIEWPORT & TAB PANELS
+       ========================================================================== */
+    .app-main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px 14px calc(92px + var(--safe-bottom)) 14px;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    /* Frog Priority Banner */
+    .frog-card {
+      background: linear-gradient(145deg, var(--amber-bg), var(--bg-surface));
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+    }
+
+    .frog-heading {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--amber);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ==========================================================================
+       4. MOBILE STACKED TIME-BLOCK CARDS (44PX+ THUMB CONTROLS)
+       ========================================================================== */
+    .block-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .block-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s ease;
+    }
+
+    .block-card.st-D { border-left-color: var(--emerald); }
+    .block-card.st-U { border-left-color: var(--sky); }
+    .block-card.st-P { border-left-color: var(--amber); }
+    .block-card.st-M { border-left-color: var(--rose); }
+    .block-card.st-X { opacity: 0.6; border-left-color: var(--text-muted); }
+
+    .block-top-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .time-field {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      padding: 8px 10px;
+      min-height: 42px;
+      flex: 1;
+    }
+
+    .pts-badge {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .mini-action-btn {
+      min-width: 38px;
+      min-height: 42px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface-2);
+      color: var(--text-sub);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-action-btn.del:active,
+    .mini-action-btn.del:hover {
+      background: var(--rose-bg);
+      color: var(--rose);
+      border-color: rgba(244, 63, 94, 0.4);
+    }
+
+    /* Segmented Thumb Pill Selector (Minimum 44px height) */
+    .status-pill-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    .st-pill {
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface-2);
+      color: var(--text-sub);
+      font-size: 0.72rem;
+      font-weight: 800;
+      line-height: 1.15;
+      padding: 4px 2px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      user-select: none;
+    }
+
+    .st-pill span.pct {
+      font-size: 0.65rem;
+      font-weight: 600;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .st-pill.active-D {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border-color: var(--emerald);
+    }
+
+    .st-pill.active-P {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border-color: var(--amber);
+    }
+
+    .st-pill.active-U {
+      background: var(--sky-bg);
+      color: var(--sky);
+      border-color: var(--sky);
+    }
+
+    .st-pill.active-M {
+      background: var(--rose-bg);
+      color: var(--rose);
+      border-color: var(--rose);
+    }
+
+    .st-pill.active-X {
+      background: var(--bg-input);
+      color: var(--text-main);
+      border-color: var(--text-muted);
+    }
+
+    /* Primary & Secondary Full-Width Touch Buttons */
+    .btn-block {
+      width: 100%;
+      min-height: 48px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface-2);
+      color: var(--text-main);
+      font-size: 0.94rem;
+      font-weight: 700;
+      padding: 12px 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-block:active {
+      transform: scale(0.99);
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #042f2e;
+      font-weight: 800;
+    }
+
+    body.light-mode .btn-emerald {
+      color: #ffffff;
+    }
+
+    .btn-sky {
+      background: var(--sky-bg);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--sky);
+    }
+
+    .btn-rose {
+      background: var(--rose-bg);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: var(--rose);
+    }
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       5. TAB 2: RUBRIC, HABIT BONUS TAP CARDS & REFLECTION
+       ========================================================================== */
+    .score-hero-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 15px;
+      text-align: center;
+    }
+
+    .hero-score-big {
+      font-size: 3.3rem;
+      font-weight: 900;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-score-max {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .hero-grade-pill {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
+    .hero-rule-desc {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--text-sub);
+    }
+
+    .meter-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin: 14px 0 6px 0;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .meter-fill-blocks {
+      height: 100%;
+      background: var(--emerald);
+      transition: width 0.25s ease;
+    }
+
+    .meter-fill-bonus {
+      height: 100%;
+      background: var(--sky);
+      transition: width 0.25s ease;
+    }
+
+    /* Habit Bonus Tap-Cards */
+    .bonus-tap-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .bonus-opt {
+      min-height: 48px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface-2);
+      color: var(--text-sub);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .bonus-opt.selected {
+      background: var(--sky-bg);
+      color: var(--sky);
+      border-color: var(--sky);
+      font-weight: 800;
+    }
+
+    /* ==========================================================================
+       6. TAB 3: 7-DAY WEEKLY CHECK-IN STATS
+       ========================================================================== */
+    .stats-3-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .kpi-tile {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .kpi-num {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--emerald);
+    }
+
+    .kpi-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .day-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .hist-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+    }
+
+    /* ==========================================================================
+       7. FIXED BOTTOM THUMB NAVIGATION BAR
+       ========================================================================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 95;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + var(--safe-bottom)) 8px;
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .bottom-nav-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .nav-tab {
+      min-height: 52px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 4px 2px;
+    }
+
+    .nav-tab .nav-ico {
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
+    .nav-tab.active {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border-color: rgba(16, 185, 129, 0.35);
+      font-weight: 800;
+    }
+
+    /* Inline Confirm Box & Toast */
+    .inline-confirm {
+      display: none;
+      background: var(--rose-bg);
+      border: 1px solid var(--rose);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-top: 10px;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .inline-confirm.open {
+      display: flex;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(74px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--emerald);
+      border-left: 4px solid var(--emerald);
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+      font-size: 0.85rem;
+      font-weight: 700;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footer-brand {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 10px 4px;
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       STICKY TOP HEADER & LIVE SCORE PILL
+       ======================================================================== -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand-row">
+        <div class="brand-title-wrap">
+          <div class="brand-name">
+            EXECUTION MASTERY CLUB
+            <span class="ved-tag">VED Education</span>
+          </div>
+        </div>
+
+        <div class="top-right-controls">
+          <span class="streak-chip" id="topStreakChip">🔥 0d</span>
+          <button type="button" class="icon-btn" id="btnTodayTop" title="Jump to Today">Today</button>
+          <button type="button" class="icon-btn" id="btnThemeTop" title="Switch Theme">☀️</button>
+        </div>
+      </div>
+
+      <div class="status-strip">
+        <div class="date-stepper">
+          <button type="button" class="icon-btn" id="btnPrevDate" aria-label="Previous Day">◀</button>
+          <input type="date" id="mobileDateInput" aria-label="Select Planner Date" />
+          <button type="button" class="icon-btn" id="btnNextDate" aria-label="Next Day">▶</button>
+        </div>
+
+        <div class="live-score-pill" id="topScorePill" role="button" tabindex="0" title="Tap to view Rubric & Score">
+          <span class="score-num" id="topScoreNum">0</span>
+          <span class="grade-chip g-R" id="topGradeChip">Reset</span>
+        </div>
+      </div>
+
+      <!-- Shown automatically if iOS Files QuickLook or restricted WebView blocks localStorage -->
+      <div class="sandbox-banner" id="sandboxBanner">
+        ⚠️ Preview Mode: Storage is temporary inside this viewer. Tap Share → "Open in Safari" or "Chrome" to save your daily scores permanently.
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN MOBILE WORKSPACE (4 THUMB-FRIENDLY VIEWS)
+       ======================================================================== -->
+  <main class="app-main">
+    <!-- ======================================================================
+         TAB 1: SCHEDULE & TIME-BLOCK CARDS
+         ====================================================================== -->
+    <section class="tab-panel active" id="panelSchedule">
+      <!-- Top #1 Frog Commitment -->
+      <div class="frog-card">
+        <div class="frog-heading">🐸 #1 Hardest Task ("Frog") — Tackle First</div>
+        <input
+          type="text"
+          id="frogInput"
+          placeholder="What is your single most important deliverable today?"
+        />
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:0 2px;">
+        <span style="font-size:0.8rem; font-weight:700; color:var(--text-muted);" id="activeCountLabel">
+          Active Blocks: 9
+        </span>
+        <span style="font-size:0.78rem; font-weight:700; color:var(--sky);">
+          Tap D / P / U / M to grade
+        </span>
+      </div>
+
+      <!-- Stacked Mobile Time-Block Cards -->
+      <div class="block-list" id="mobileBlockList"></div>
+
+      <button type="button" class="btn-block btn-sky" id="btnAddBlock">
+        + Add Time Block
+      </button>
+
+      <div class="footer-brand">
+        <strong>VED Education</strong> • Contact: <strong>9834015134</strong>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 2: 100-POINT RUBRIC, HABIT BONUSES & REFLECTION LOG
+         ====================================================================== -->
+    <section class="tab-panel" id="panelRubric">
+      <!-- Live 100-Point Hero Card -->
+      <div class="score-hero-card">
+        <div>
+          <span class="hero-score-big" id="heroScoreNum">0</span>
+          <span class="hero-score-max">/ 100</span>
+        </div>
+        <div>
+          <span class="hero-grade-pill g-R" id="heroGradePill">Reset Day — Minimum Viable Plan</span>
+        </div>
+        <p class="hero-rule-desc" id="heroRuleDesc">
+          Grade your hourly blocks and tap your 3 habit discipline bonuses below.
+        </p>
+
+        <div class="meter-labels">
+          <span id="lblBlockPts">Blocks: 0 / 70 pts</span>
+          <span id="lblBonusPts">Bonuses: 0 / 30 pts</span>
+        </div>
+        <div class="meter-track">
+          <div class="meter-fill-blocks" id="meterBlocks" style="width:0%;"></div>
+          <div class="meter-fill-bonus" id="meterBonus" style="width:0%;"></div>
+        </div>
+      </div>
+
+      <!-- Step B: 3 Habit & Discipline Bonus Tap Cards -->
+      <div class="card">
+        <h2 class="card-title">⚡ Habit &amp; Discipline Bonuses (Up to 30 Pts)</h2>
+        <p class="card-sub">Tap the option that honestly matches today's discipline.</p>
+
+        <div style="margin-bottom:14px;">
+          <span class="field-label">1. Morning Foundation &amp; Frog Honored</span>
+          <div class="bonus-tap-grid" id="bonusGrid1">
+            <button type="button" class="bonus-opt" data-bonus="bonusFrog" data-val="10">Early Window<br/><strong>+10 pts</strong></button>
+            <button type="button" class="bonus-opt" data-bonus="bonusFrog" data-val="5">Later Today<br/><strong>+5 pts</strong></button>
+            <button type="button" class="bonus-opt" data-bonus="bonusFrog" data-val="0">Not Done<br/><strong>0 pts</strong></button>
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <span class="field-label">2. Boundary &amp; Distraction Control</span>
+          <div class="bonus-tap-grid" id="bonusGrid2">
+            <button type="button" class="bonus-opt" data-bonus="bonusBoundary" data-val="10">Zero Drift<br/><strong>+10 pts</strong></button>
+            <button type="button" class="bonus-opt" data-bonus="bonusBoundary" data-val="5">Minor Slip<br/><strong>+5 pts</strong></button>
+            <button type="button" class="bonus-opt" data-bonus="bonusBoundary" data-val="0">Repeated Drift<br/><strong>0 pts</strong></button>
+          </div>
+        </div>
+
+        <div>
+          <span class="field-label">3. Nightly Grading &amp; Next-Day Prep</span>
+          <div class="bonus-tap-grid" id="bonusGrid3">
+            <button type="button" class="bonus-opt" data-bonus="bonusNight" data-val="10">Graded + Plan<br/><strong>+10 pts</strong></button>
+            <button type="button" class="bonus-opt" data-bonus="bonusNight" data-val="5">Graded Only<br/><strong>+5 pts</strong></button>
+            <button type="button" class="bonus-opt" data-bonus="bonusNight" data-val="0">Skipped<br/><strong>0 pts</strong></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- End-of-Day Reflection & Bottleneck Log -->
+      <div class="card">
+        <h2 class="card-title">📝 End-of-Day Bottleneck &amp; Reset Log</h2>
+        <p class="card-sub">Capture what caused slippage and lock in tomorrow's fix.</p>
+
+        <div style="margin-bottom:12px;">
+          <label class="field-label" for="frictionInput">Single Biggest Friction Point Today</label>
+          <textarea
+            id="frictionInput"
+            rows="2"
+            placeholder="e.g., Unplanned phone check at 10:30 AM, underestimated task time..."
+          ></textarea>
+        </div>
+
+        <div>
+          <label class="field-label" for="adjustmentInput">Tomorrow's #1 Schedule Adjustment</label>
+          <textarea
+            id="adjustmentInput"
+            rows="2"
+            placeholder="e.g., Keep phone in another room during 06:00–08:00 Frog block..."
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Grade Reference Card -->
+      <div class="card">
+        <h2 class="card-title">📘 Scoring Rubric Reference</h2>
+        <p style="font-size:0.83rem; color:var(--text-sub); line-height:1.55;">
+          • <strong>Blocks (70 pts):</strong> Done (D) = 100%, Unplanned Pivot (U) = 75%, Partial (P) = 60%, Missed (M) = 0%.<br/>
+          • <strong>85–100 (Grade A):</strong> High Execution — keep current pace.<br/>
+          • <strong>70–84 (Grade B):</strong> Solid Execution — fix single bottleneck.<br/>
+          • <strong>55–69 (Grade C):</strong> Patchy Execution — cut blocks by 20–30%.<br/>
+          • <strong>Below 55 (Reset Day):</strong> Run a Minimum Viable 3-Block Day tomorrow.
+        </p>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 3: 7-DAY WEEKLY CHECK-IN STATS
+         ====================================================================== -->
+    <section class="tab-panel" id="panelWeekly">
+      <div class="card">
+        <h2 class="card-title">📊 7-Day Execution Summary</h2>
+        <p class="card-sub">Rolling 7-day accountability window ending on your selected date.</p>
+
+        <div class="stats-3-grid">
+          <div class="kpi-tile">
+            <div class="kpi-num" id="kpiAvgScore">0</div>
+            <div class="kpi-label">Avg Score</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-num" id="kpiFrogs" style="color:var(--amber);">0/7</div>
+            <div class="kpi-label">Frogs Done</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-num" id="kpiStreak" style="color:var(--sky);">0d</div>
+            <div class="kpi-label">Streak</div>
+          </div>
+        </div>
+
+        <div class="day-history-list" id="weeklyHistoryList"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">💬 Weekly Community Check-In Text</h2>
+        <p class="card-sub">Tap below to share or copy into the Execution Mastery Club check-in thread.</p>
+        <textarea id="weeklyShareBox" rows="8" readonly style="font-family:var(--font-mono); font-size:14px !important;"></textarea>
+
+        <div class="btn-row-2" style="margin-top:10px;">
+          <button type="button" class="btn-block btn-emerald" id="btnShareWeekly">
+            📤 Share Weekly
+          </button>
+          <button type="button" class="btn-block btn-sky" id="btnCopyWeekly">
+            📋 Copy Text
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 4: SAVE, SHARE & BACKUP (BULLETPROOF FOR iOS & ANDROID)
+         ====================================================================== -->
+    <section class="tab-panel" id="panelShare">
+      <!-- Member Profile -->
+      <div class="card">
+        <h2 class="card-title">👤 Member Profile</h2>
+        <label class="field-label" for="memberNameInput">Your Name (Shown on Shared Scorecards)</label>
+        <input type="text" id="memberNameInput" placeholder="Enter your name..." />
+      </div>
+
+      <!-- Daily Scorecard Share & Copy -->
+      <div class="card">
+        <h2 class="card-title">📲 Share Today's Scorecard</h2>
+        <p class="card-sub">Works directly with WhatsApp, Telegram, Instagram DM, Notes, or Clipboard.</p>
+
+        <textarea id="dailyShareBox" rows="8" readonly style="font-family:var(--font-mono); font-size:14px !important;"></textarea>
+
+        <div class="btn-row-2" style="margin-top:10px;">
+          <button type="button" class="btn-block btn-emerald" id="btnShareDaily">
+            📤 Share Scorecard
+          </button>
+          <button type="button" class="btn-block btn-sky" id="btnCopyDaily">
+            📋 Copy Scorecard
+          </button>
+        </div>
+      </div>
+
+      <!-- Template Reset Controls -->
+      <div class="card">
+        <h2 class="card-title">🔄 Schedule Reset Options</h2>
+        <p class="card-sub">Load the default 05:00 AM – 10:30 PM template or start a clean 3-block Reset Day.</p>
+
+        <div class="btn-row-2">
+          <button type="button" class="btn-block" id="btnResetDefault">
+            ↺ Default Schedule
+          </button>
+          <button type="button" class="btn-block btn-rose" id="btnResetMinimal">
+            ⚡ 3-Block Reset Day
+          </button>
+        </div>
+
+        <div class="inline-confirm" id="inlineConfirmBox">
+          <span id="inlineConfirmMsg" style="font-size:0.86rem; font-weight:700;">Are you sure?</span>
+          <div class="btn-row-2">
+            <button type="button" class="btn-block btn-rose" id="btnConfirmProceed">Yes, Reset</button>
+            <button type="button" class="btn-block" id="btnConfirmCancel">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Copyable JSON Backup & Restore (Works even when iOS/Android blocks file downloads) -->
+      <div class="card">
+        <h2 class="card-title">💾 Backup &amp; Restore All Data</h2>
+        <p class="card-sub">
+          Copy your backup code to Notes/WhatsApp, or paste a previous backup code below to restore across devices.
+        </p>
+
+        <textarea
+          id="backupJsonBox"
+          rows="4"
+          placeholder="Tap 'Generate Backup Code' to export, or paste a saved backup JSON here to restore..."
+          style="font-family:var(--font-mono); font-size:14px !important;"
+        ></textarea>
+
+        <div class="btn-row-2" style="margin-top:10px;">
+          <button type="button" class="btn-block btn-sky" id="btnGenBackup">
+            📋 Copy Backup Code
+          </button>
+          <button type="button" class="btn-block btn-emerald" id="btnRestoreBackup">
+            📥 Restore From Box
+          </button>
+        </div>
+      </div>
+
+      <div class="footer-brand">
+        <strong>Execution Mastery Club</strong> • <strong>VED Education</strong><br/>
+        Helpline &amp; Enrollment: <strong>9834015134</strong>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       FIXED BOTTOM THUMB NAVIGATION BAR
+       ======================================================================== -->
+  <nav class="bottom-nav" aria-label="Planner Sections">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-tab active" data-tab="panelSchedule">
+        <span class="nav-ico">⏱️</span>
+        <span>1. Schedule</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="panelRubric">
+        <span class="nav-ico">🏆</span>
+        <span>2. Rubric &amp; Log</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="panelWeekly">
+        <span class="nav-ico">📊</span>
+        <span>3. 7-Day Stats</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="panelShare">
+        <span class="nav-ico">📤</span>
+        <span>4. Share &amp; Save</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast Feedback -->
+  <div class="toast" id="toastBox">Saved!</div>
+
+  <!-- ========================================================================
+       CRASH-PROOF OFFLINE JAVASCRIPT ENGINE
+       ======================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. CRASH-PROOF STORAGE ADAPTER (iOS QuickLook & Restricted WebView Safe)
+         ---------------------------------------------------------------------- */
+      const STORAGE_KEY = "ved_emc_mobile_planner_v1";
+      const THEME_KEY = "ved_emc_mobile_theme_v1";
+
+      let memoryFallbackStorage = {};
+      let isPersistentStorageAvailable = false;
+
+      function detectStorageSupport() {
+        try {
+          const testKey = "__ved_emc_test__";
+          window.localStorage.setItem(testKey, "1");
+          window.localStorage.removeItem(testKey);
+          isPersistentStorageAvailable = true;
+        } catch (err) {
+          isPersistentStorageAvailable = false;
+        }
+      }
+
+      function safeGetItem(key) {
+        if (isPersistentStorageAvailable) {
+          try {
+            return window.localStorage.getItem(key);
+          } catch (err) {
+            isPersistentStorageAvailable = false;
+          }
+        }
+        return Object.prototype.hasOwnProperty.call(memoryFallbackStorage, key)
+          ? memoryFallbackStorage[key]
+          : null;
+      }
+
+      function safeSetItem(key, value) {
+        memoryFallbackStorage[key] = value;
+        if (isPersistentStorageAvailable) {
+          try {
+            window.localStorage.setItem(key, value);
+            return true;
+          } catch (err) {
+            isPersistentStorageAvailable = false;
+          }
+        }
+        return false;
+      }
+
+      /* ----------------------------------------------------------------------
+         2. CONSTANTS & DEFAULT SCHEDULE TEMPLATE
+         ---------------------------------------------------------------------- */
+      const WEIGHTS = {
+        D: 1.0,
+        U: 0.75,
+        P: 0.6,
+        M: 0.0,
+        X: null
+      };
+
+      const DEFAULT_SCHEDULE = [
+        { time: "05:00 – 06:00", task: "Wake up, yoga/pranayama & message replies", status: "M", outcome: "" },
+        { time: "06:00 – 08:00", task: "#1 Frog hardest task & full-day schedule lock", status: "M", outcome: "" },
+        { time: "08:00 – 09:15", task: "Morning family routine & school drop-off", status: "M", outcome: "" },
+        { time: "09:15 – 12:00", task: "Core Block A — Disciplined market session / deep focus", status: "M", outcome: "" },
+        { time: "12:00 – 15:00", task: "Core Block B — Afternoon execution & lesson recording", status: "M", outcome: "" },
+        { time: "15:00 – 18:00", task: "Secondary tasks, practice/revision & admin", status: "M", outcome: "" },
+        { time: "18:00 – 19:00", task: "Physical exercise & movement", status: "M", outcome: "" },
+        { time: "19:00 – 20:00", task: "Family time & offline recharge", status: "M", outcome: "" },
+        { time: "20:00 – 22:30", task: "Night reading, scorecard grading & tomorrow's plan", status: "M", outcome: "" }
+      ];
+
+      const MINIMAL_RESET_SCHEDULE = [
+        { time: "06:00 – 08:00", task: "Core Block 1 — #1 Frog Essential Task", status: "M", outcome: "" },
+        { time: "10:00 – 13:00", task: "Core Block 2 — Primary Work / Study Deliverable", status: "M", outcome: "" },
+        { time: "20:00 – 21:30", task: "Core Block 3 — Night Grading & Tomorrow's Plan", status: "M", outcome: "" }
+      ];
+
+      /* ----------------------------------------------------------------------
+         3. STATE INITIALIZATION
+         ---------------------------------------------------------------------- */
+      let appData = {
+        memberName: "",
+        days: {}
+      };
+
+      let selectedDate = getTodayISO();
+      let pendingResetAction = null;
+
+      /* ----------------------------------------------------------------------
+         4. DATE HELPERS (TIMEZONE SAFE)
+         ---------------------------------------------------------------------- */
+      function getTodayISO() {
+        const now = new Date();
+        const offsetMs = now.getTimezoneOffset() * 60000;
+        return new Date(now.getTime() - offsetMs).toISOString().slice(0, 10);
+      }
+
+      function addDaysISO(isoStr, delta) {
+        const parts = isoStr.split("-").map(Number);
+        const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+        dt.setUTCDate(dt.getUTCDate() + delta);
+        return dt.toISOString().slice(0, 10);
+      }
+
+      function cloneBlocks(template) {
+        return template.map(item => ({ ...item }));
+      }
+
+      function createDayRecord(template) {
+        return {
+          frogTask: "",
+          blocks: cloneBlocks(template || DEFAULT_SCHEDULE),
+          bonusFrog: 0,
+          bonusBoundary: 0,
+          bonusNight: 0,
+          frictionPoint: "",
+          tomorrowAdjustment: "",
+          updatedAt: new Date().toISOString()
+        };
+      }
+
+      function loadAllData() {
+        const raw = safeGetItem(STORAGE_KEY);
+        if (!raw) return;
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            appData.memberName = typeof parsed.memberName === "string" ? parsed.memberName : "";
+            appData.days = parsed.days && typeof parsed.days === "object" ? parsed.days : {};
+          }
+        } catch (err) {
+          // Ignore corrupt JSON and keep clean state
+        }
+      }
+
+      function saveAllData() {
+        safeSetItem(STORAGE_KEY, JSON.stringify(appData));
+      }
+
+      function getActiveDay() {
+        if (!appData.days[selectedDate]) {
+          appData.days[selectedDate] = createDayRecord(DEFAULT_SCHEDULE);
+          saveAllData();
+        }
+        return appData.days[selectedDate];
+      }
+
+      /* ----------------------------------------------------------------------
+         5. 100-POINT SCORING & STREAK ENGINE
+         ---------------------------------------------------------------------- */
+      function evaluateDayScore(dayRec) {
+        const blocks = Array.isArray(dayRec.blocks) ? dayRec.blocks : [];
+        let activeBlocks = 0;
+        let weightSum = 0;
+
+        blocks.forEach(b => {
+          const w = WEIGHTS[b.status];
+          if (w !== null && w !== undefined) {
+            activeBlocks += 1;
+            weightSum += w;
+          }
+        });
+
+        const blockScore = activeBlocks > 0 ? (weightSum / activeBlocks) * 70 : 0;
+        const bonusScore =
+          (Number(dayRec.bonusFrog) || 0) +
+          (Number(dayRec.bonusBoundary) || 0) +
+          (Number(dayRec.bonusNight) || 0);
+
+        const total = Math.round((blockScore + bonusScore) * 10) / 10;
+
+        let gradeCode = "Reset";
+        let gradeClass = "g-R";
+        let gradeBanner = "Reset Day — Minimum Viable 3-Block Day";
+        let actionRule = "Do not quit—run a Minimum Viable 3-Block Day tomorrow to rebuild momentum.";
+
+        if (total >= 85) {
+          gradeCode = "A";
+          gradeClass = "g-A";
+          gradeBanner = "Grade A — High Execution";
+          actionRule = "Strong alignment between plan and action. Keep current pace; avoid overstuffing tomorrow.";
+        } else if (total >= 70) {
+          gradeCode = "B";
+          gradeClass = "g-B";
+          gradeBanner = "Grade B — Solid Execution";
+          actionRule = "Reliable follow-through with minor friction. Fix your single top bottleneck and protect the Frog.";
+        } else if (total >= 55) {
+          gradeCode = "C";
+          gradeClass = "g-C";
+          gradeBanner = "Grade C — Patchy Execution";
+          actionRule = "Good intent, frequent slippage. Cut planned blocks by 20–30% so plans match real capacity.";
+        }
+
+        return {
+          activeBlocks,
+          blockScore: Math.round(blockScore * 10) / 10,
+          bonusScore,
+          total,
+          gradeCode,
+          gradeClass,
+          gradeBanner,
+          actionRule
+        };
+      }
+
+      function isDayLogged(dayRec) {
+        if (!dayRec) return false;
+        const anyBlockProgressed = (dayRec.blocks || []).some(
+          b => b.status === "D" || b.status === "P" || b.status === "U"
+        );
+        const anyBonus =
+          (Number(dayRec.bonusFrog) || 0) +
+          (Number(dayRec.bonusBoundary) || 0) +
+          (Number(dayRec.bonusNight) || 0) > 0;
+        const anyNotes =
+          (dayRec.frictionPoint || "").trim().length > 0 ||
+          (dayRec.tomorrowAdjustment || "").trim().length > 0;
+        return anyBlockProgressed || anyBonus || anyNotes;
+      }
+
+      function computeStreak(anchorISO) {
+        let count = 0;
+        let cursor = anchorISO;
+        if (!isDayLogged(appData.days[cursor])) {
+          cursor = addDaysISO(cursor, -1);
+        }
+        while (isDayLogged(appData.days[cursor])) {
+          count += 1;
+          cursor = addDaysISO(cursor, -1);
+        }
+        return count;
+      }
+
+      /* ----------------------------------------------------------------------
+         6. DOM ELEMENT CACHE & UI RENDERING
+         ---------------------------------------------------------------------- */
+      const dom = {
+        sandboxBanner: document.getElementById("sandboxBanner"),
+        mobileDateInput: document.getElementById("mobileDateInput"),
+        btnPrevDate: document.getElementById("btnPrevDate"),
+        btnNextDate: document.getElementById("btnNextDate"),
+        btnTodayTop: document.getElementById("btnTodayTop"),
+        btnThemeTop: document.getElementById("btnThemeTop"),
+        topStreakChip: document.getElementById("topStreakChip"),
+        topScorePill: document.getElementById("topScorePill"),
+        topScoreNum: document.getElementById("topScoreNum"),
+        topGradeChip: document.getElementById("topGradeChip"),
+
+        frogInput: document.getElementById("frogInput"),
+        activeCountLabel: document.getElementById("activeCountLabel"),
+        mobileBlockList: document.getElementById("mobileBlockList"),
+        btnAddBlock: document.getElementById("btnAddBlock"),
+
+        heroScoreNum: document.getElementById("heroScoreNum"),
+        heroGradePill: document.getElementById("heroGradePill"),
+        heroRuleDesc: document.getElementById("heroRuleDesc"),
+        lblBlockPts: document.getElementById("lblBlockPts"),
+        lblBonusPts: document.getElementById("lblBonusPts"),
+        meterBlocks: document.getElementById("meterBlocks"),
+        meterBonus: document.getElementById("meterBonus"),
+        frictionInput: document.getElementById("frictionInput"),
+        adjustmentInput: document.getElementById("adjustmentInput"),
+
+        kpiAvgScore: document.getElementById("kpiAvgScore"),
+        kpiFrogs: document.getElementById("kpiFrogs"),
+        kpiStreak: document.getElementById("kpiStreak"),
+        weeklyHistoryList: document.getElementById("weeklyHistoryList"),
+        weeklyShareBox: document.getElementById("weeklyShareBox"),
+        btnShareWeekly: document.getElementById("btnShareWeekly"),
+        btnCopyWeekly: document.getElementById("btnCopyWeekly"),
+
+        memberNameInput: document.getElementById("memberNameInput"),
+        dailyShareBox: document.getElementById("dailyShareBox"),
+        btnShareDaily: document.getElementById("btnShareDaily"),
+        btnCopyDaily: document.getElementById("btnCopyDaily"),
+        btnResetDefault: document.getElementById("btnResetDefault"),
+        btnResetMinimal: document.getElementById("btnResetMinimal"),
+        inlineConfirmBox: document.getElementById("inlineConfirmBox"),
+        inlineConfirmMsg: document.getElementById("inlineConfirmMsg"),
+        btnConfirmProceed: document.getElementById("btnConfirmProceed"),
+        btnConfirmCancel: document.getElementById("btnConfirmCancel"),
+        backupJsonBox: document.getElementById("backupJsonBox"),
+        btnGenBackup: document.getElementById("btnGenBackup"),
+        btnRestoreBackup: document.getElementById("btnRestoreBackup"),
+
+        toastBox: document.getElementById("toastBox")
+      };
+
+      function showToast(message) {
+        dom.toastBox.textContent = message;
+        dom.toastBox.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          dom.toastBox.classList.remove("show");
+        }, 2600);
+      }
+
+      function escapeAttr(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderAll() {
+        const day = getActiveDay();
+        dom.mobileDateInput.value = selectedDate;
+        dom.frogInput.value = day.frogTask || "";
+        dom.frictionInput.value = day.frictionPoint || "";
+        dom.adjustmentInput.value = day.tomorrowAdjustment || "";
+        dom.memberNameInput.value = appData.memberName || "";
+
+        renderBlockCards(day.blocks);
+        syncBonusButtons(day);
+        refreshScoreAndReports();
+      }
+
+      function renderBlockCards(blocks) {
+        dom.mobileBlockList.innerHTML = "";
+        blocks.forEach((blk, idx) => {
+          const w = WEIGHTS[blk.status];
+          const wLabel = w === null || w === undefined ? "Excluded" : `${Math.round(w * 100)}%`;
+
+          const card = document.createElement("div");
+          card.className = `block-card st-${blk.status}`;
+          card.innerHTML = `
+            <div class="block-top-row">
+              <input
+                type="text"
+                class="time-field"
+                data-idx="${idx}"
+                data-key="time"
+                value="${escapeAttr(blk.time)}"
+                placeholder="06:00 – 07:00"
+                aria-label="Time Slot"
+              />
+              <span class="pts-badge" id="blkWeight_${idx}">${wLabel}</span>
+              <button type="button" class="mini-action-btn" data-move="up" data-idx="${idx}" title="Move Up">↑</button>
+              <button type="button" class="mini-action-btn" data-move="down" data-idx="${idx}" title="Move Down">↓</button>
+              <button type="button" class="mini-action-btn del" data-del="${idx}" title="Delete Block">✕</button>
+            </div>
+
+            <input
+              type="text"
+              data-idx="${idx}"
+              data-key="task"
+              value="${escapeAttr(blk.task)}"
+              placeholder="Planned task / deliverable..."
+              aria-label="Planned Task"
+            />
+
+            <div class="status-pill-grid" role="group" aria-label="Block Execution Status">
+              <button type="button" class="st-pill ${blk.status === "D" ? "active-D" : ""}" data-status="D" data-idx="${idx}">
+                <span>D: Done</span><span class="pct">100%</span>
+              </button>
+              <button type="button" class="st-pill ${blk.status === "P" ? "active-P" : ""}" data-status="P" data-idx="${idx}">
+                <span>P: Partial</span><span class="pct">60%</span>
+              </button>
+              <button type="button" class="st-pill ${blk.status === "U" ? "active-U" : ""}" data-status="U" data-idx="${idx}">
+                <span>U: Pivot</span><span class="pct">75%</span>
+              </button>
+              <button type="button" class="st-pill ${blk.status === "M" ? "active-M" : ""}" data-status="M" data-idx="${idx}">
+                <span>M: Missed</span><span class="pct">0%</span>
+              </button>
+              <button type="button" class="st-pill ${blk.status === "X" ? "active-X" : ""}" data-status="X" data-idx="${idx}">
+                <span>Clear</span><span class="pct">Off</span>
+              </button>
+            </div>
+
+            <input
+              type="text"
+              data-idx="${idx}"
+              data-key="outcome"
+              value="${escapeAttr(blk.outcome)}"
+              placeholder="Actual outcome or slip reason..."
+              aria-label="Actual Outcome"
+            />
+          `;
+          dom.mobileBlockList.appendChild(card);
+        });
+      }
+
+      function syncBonusButtons(day) {
+        const map = {
+          bonusFrog: Number(day.bonusFrog) || 0,
+          bonusBoundary: Number(day.bonusBoundary) || 0,
+          bonusNight: Number(day.bonusNight) || 0
+        };
+        document.querySelectorAll(".bonus-opt").forEach(btn => {
+          const field = btn.getAttribute("data-bonus");
+          const val = Number(btn.getAttribute("data-val"));
+          btn.classList.toggle("selected", map[field] === val);
+        });
+      }
+
+      function refreshScoreAndReports() {
+        const day = getActiveDay();
+        const stats = evaluateDayScore(day);
+        const streak = computeStreak(selectedDate);
+        const scoreStr = Number.isInteger(stats.total) ? String(stats.total) : stats.total.toFixed(1);
+
+        // Top Sticky Bar
+        dom.topScoreNum.textContent = scoreStr;
+        dom.topGradeChip.textContent = stats.gradeCode === "Reset" ? "Reset" : `Grade ${stats.gradeCode}`;
+        dom.topGradeChip.className = `grade-chip ${stats.gradeClass}`;
+        dom.topStreakChip.textContent = `🔥 ${streak}d`;
+        dom.activeCountLabel.textContent = `Active Blocks: ${stats.activeBlocks}`;
+
+        // Tab 2 Hero Card
+        dom.heroScoreNum.textContent = scoreStr;
+        dom.heroGradePill.textContent = stats.gradeBanner;
+        dom.heroGradePill.className = `hero-grade-pill ${stats.gradeClass}`;
+        dom.heroRuleDesc.textContent = stats.actionRule;
+        dom.lblBlockPts.textContent = `Blocks: ${stats.blockScore} / 70 pts`;
+        dom.lblBonusPts.textContent = `Bonuses: ${stats.bonusScore} / 30 pts`;
+        dom.meterBlocks.style.width = `${Math.min(70, Math.max(0, stats.blockScore))}%`;
+        dom.meterBonus.style.width = `${Math.min(30, Math.max(0, stats.bonusScore))}%`;
+
+        // Update Share & Weekly Texts
+        buildDailyShareText(day, stats, streak);
+        buildWeeklyStatsAndText(streak);
+      }
+
+      /* ----------------------------------------------------------------------
+         7. SHAREABLE DAILY & WEEKLY REPORT BUILDERS
+         ---------------------------------------------------------------------- */
+      function buildDailyShareText(day, stats, streak) {
+        const member = (appData.memberName || "").trim() || "Club Member";
+        const doneCount = (day.blocks || []).filter(b => b.status === "D").length;
+        const partialCount = (day.blocks || []).filter(b => b.status === "P").length;
+        const pivotCount = (day.blocks || []).filter(b => b.status === "U").length;
+
+        const lines = [
+          `EXECUTION MASTERY CLUB — DAILY SCORECARD`,
+          `Member: ${member} | Date: ${selectedDate}`,
+          `Score: ${stats.total}/100 (${stats.gradeBanner})`,
+          `Active Streak: ${streak} Day(s)`,
+          `#1 Frog: ${(day.frogTask || "Not specified").trim()}`,
+          `Blocks: ${doneCount} Done | ${partialCount} Partial | ${pivotCount} Pivot (of ${stats.activeBlocks} active)`,
+          `Habit Bonuses: ${stats.bonusScore}/30 pts`,
+          `Biggest Friction: ${(day.frictionPoint || "None noted").trim()}`,
+          `Tomorrow's Fix: ${(day.tomorrowAdjustment || "Protect morning Frog block").trim()}`,
+          `— VED Education (9834015134)`
+        ];
+        dom.dailyShareBox.value = lines.join("\n");
+      }
+
+      function buildWeeklyStatsAndText(streak) {
+        const windowDates = [];
+        for (let i = 6; i >= 0; i--) {
+          windowDates.push(addDaysISO(selectedDate, -i));
+        }
+
+        let loggedDays = 0;
+        let totalScoreSum = 0;
+        let frogsDone = 0;
+        const historyLines = [];
+        dom.weeklyHistoryList.innerHTML = "";
+
+        windowDates.forEach(dISO => {
+          const rec = appData.days[dISO];
+          const rowDiv = document.createElement("div");
+          rowDiv.className = "hist-row";
+
+          if (isDayLogged(rec)) {
+            const st = evaluateDayScore(rec);
+            loggedDays += 1;
+            totalScoreSum += st.total;
+            const frogHit = Number(rec.bonusFrog) > 0;
+            if (frogHit) frogsDone += 1;
+
+            rowDiv.innerHTML = `
+              <span><strong>${dISO}</strong> • Frog: ${frogHit ? "✅" : "—"}</span>
+              <span class="grade-chip ${st.gradeClass}">${st.total}/100 (${st.gradeCode})</span>
+            `;
+            historyLines.push(`• ${dISO}: ${st.total}/100 (Grade ${st.gradeCode}) | Frog: ${frogHit ? "Done" : "Missed"}`);
+          } else {
+            rowDiv.innerHTML = `
+              <span style="color:var(--text-muted);">${dISO}</span>
+              <span style="color:var(--text-muted); font-size:0.78rem;">Not logged</span>
+            `;
+            historyLines.push(`• ${dISO}: Not logged`);
+          }
+
+          dom.weeklyHistoryList.appendChild(rowDiv);
+        });
+
+        const avg = loggedDays > 0 ? Math.round((totalScoreSum / loggedDays) * 10) / 10 : 0;
+        dom.kpiAvgScore.textContent = `${avg}`;
+        dom.kpiFrogs.textContent = `${frogsDone}/7`;
+        dom.kpiStreak.textContent = `${streak}d`;
+
+        const member = (appData.memberName || "").trim() || "Club Member";
+        const currentDay = getActiveDay();
+        const weeklyReport = [
+          `EXECUTION MASTERY CLUB — WEEKLY CHECK-IN`,
+          `Member: ${member} | ${windowDates[0]} to ${windowDates[6]}`,
+          `7-Day Avg Score: ${avg}/100 (${loggedDays}/7 days logged)`,
+          `Frogs Completed: ${frogsDone}/7 | Active Streak: ${streak} day(s)`,
+          ``,
+          ...historyLines,
+          ``,
+          `Top Bottleneck: ${(currentDay.frictionPoint || "None noted").trim()}`,
+          `Next Adjustment: ${(currentDay.tomorrowAdjustment || "Keep morning Frog locked").trim()}`,
+          `— VED Education (9834015134)`
+        ].join("\n");
+
+        dom.weeklyShareBox.value = weeklyReport;
+      }
+
+      /* ----------------------------------------------------------------------
+         8. UNIVERSAL CLIPBOARD & WEB SHARE HELPERS (iOS & ANDROID SAFE)
+         ---------------------------------------------------------------------- */
+      function copyTextToClipboard(textareaEl, successMsg) {
+        const text = textareaEl.value;
+        if (!text) return;
+
+        // Primary fallback compatible with iOS Safari & Android WebViews
+        try {
+          textareaEl.focus();
+          textareaEl.select();
+          textareaEl.setSelectionRange(0, 999999);
+          const ok = document.execCommand("copy");
+          if (ok) {
+            showToast(successMsg);
+            return;
+          }
+        } catch (err) {
+          // Proceed to async Clipboard API fallback
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard
+            .writeText(text)
+            .then(() => showToast(successMsg))
+            .catch(() => showToast("Tap and hold the text box to copy manually."));
+        } else {
+          showToast("Tap and hold the text box to copy manually.");
+        }
+      }
+
+      function shareTextNative(textareaEl, titleText, fallbackCopyMsg) {
+        const text = textareaEl.value;
+        if (navigator.share) {
+          navigator
+            .share({
+              title: titleText,
+              text: text
+            })
+            .catch(() => {
+              // User cancelled share sheet; no error needed
+            });
+        } else {
+          copyTextToClipboard(textareaEl, fallbackCopyMsg);
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         9. EVENT LISTENERS
+         ---------------------------------------------------------------------- */
+      // Bottom Tab Switching
+      document.querySelectorAll(".nav-tab").forEach(tabBtn => {
+        tabBtn.addEventListener("click", () => {
+          const targetId = tabBtn.getAttribute("data-tab");
+          document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
+          document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+          tabBtn.classList.add("active");
+          const panel = document.getElementById(targetId);
+          if (panel) panel.classList.add("active");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      // Tapping Top Score Pill jumps directly to Rubric & Log tab
+      dom.topScorePill.addEventListener("click", () => {
+        const rubricTab = document.querySelector('.nav-tab[data-tab="panelRubric"]');
+        if (rubricTab) rubricTab.click();
+      });
+
+      // Date Stepper
+      dom.mobileDateInput.addEventListener("change", () => {
+        if (dom.mobileDateInput.value) {
+          selectedDate = dom.mobileDateInput.value;
+          hideInlineConfirm();
+          renderAll();
+        }
+      });
+
+      dom.btnPrevDate.addEventListener("click", () => {
+        selectedDate = addDaysISO(selectedDate, -1);
+        hideInlineConfirm();
+        renderAll();
+      });
+
+      dom.btnNextDate.addEventListener("click", () => {
+        selectedDate = addDaysISO(selectedDate, 1);
+        hideInlineConfirm();
+        renderAll();
+      });
+
+      dom.btnTodayTop.addEventListener("click", () => {
+        selectedDate = getTodayISO();
+        hideInlineConfirm();
+        renderAll();
+      });
+
+      // Frog & Reflection Inputs
+      dom.frogInput.addEventListener("input", () => {
+        const day = getActiveDay();
+        day.frogTask = dom.frogInput.value;
+        day.updatedAt = new Date().toISOString();
+        saveAllData();
+        refreshScoreAndReports();
+      });
+
+      dom.frictionInput.addEventListener("input", () => {
+        const day = getActiveDay();
+        day.frictionPoint = dom.frictionInput.value;
+        day.updatedAt = new Date().toISOString();
+        saveAllData();
+        refreshScoreAndReports();
+      });
+
+      dom.adjustmentInput.addEventListener("input", () => {
+        const day = getActiveDay();
+        day.tomorrowAdjustment = dom.adjustmentInput.value;
+        day.updatedAt = new Date().toISOString();
+        saveAllData();
+        refreshScoreAndReports();
+      });
+
+      dom.memberNameInput.addEventListener("input", () => {
+        appData.memberName = dom.memberNameInput.value;
+        saveAllData();
+        refreshScoreAndReports();
+      });
+
+      // Delegated Block Card Events (Inputs, Status Pills, Move Up/Down, Delete)
+      dom.mobileBlockList.addEventListener("input", e => {
+        const idx = e.target.getAttribute("data-idx");
+        const key = e.target.getAttribute("data-key");
+        if (idx === null || !key) return;
+        const day = getActiveDay();
+        if (day.blocks[idx]) {
+          day.blocks[idx][key] = e.target.value;
+          day.updatedAt = new Date().toISOString();
+          saveAllData();
+        }
+      });
+
+      dom.mobileBlockList.addEventListener("click", e => {
+        // Status pill tap
+        const statusBtn = e.target.closest("[data-status]");
+        if (statusBtn) {
+          const idx = Number(statusBtn.getAttribute("data-idx"));
+          const newStatus = statusBtn.getAttribute("data-status");
+          const day = getActiveDay();
+          if (day.blocks[idx]) {
+            day.blocks[idx].status = newStatus;
+            day.updatedAt = new Date().toISOString();
+            saveAllData();
+            renderBlockCards(day.blocks);
+            refreshScoreAndReports();
+          }
+          return;
+        }
+
+        // Reorder Up / Down
+        const moveBtn = e.target.closest("[data-move]");
+        if (moveBtn) {
+          const idx = Number(moveBtn.getAttribute("data-idx"));
+          const dir = moveBtn.getAttribute("data-move");
+          const day = getActiveDay();
+          const targetIdx = dir === "up" ? idx - 1 : idx + 1;
+          if (targetIdx >= 0 && targetIdx < day.blocks.length) {
+            const temp = day.blocks[idx];
+            day.blocks[idx] = day.blocks[targetIdx];
+            day.blocks[targetIdx] = temp;
+            saveAllData();
+            renderBlockCards(day.blocks);
+          }
+          return;
+        }
+
+        // Delete Block
+        const delBtn = e.target.closest("[data-del]");
+        if (delBtn) {
+          const idx = Number(delBtn.getAttribute("data-del"));
+          const day = getActiveDay();
+          if (day.blocks.length <= 1) {
+            showToast("At least one time block is required.");
+            return;
+          }
+          day.blocks.splice(idx, 1);
+          saveAllData();
+          renderBlockCards(day.blocks);
+          refreshScoreAndReports();
+        }
+      });
+
+      // Add New Time Block
+      dom.btnAddBlock.addEventListener("click", () => {
+        const day = getActiveDay();
+        day.blocks.push({
+          time: "22:30 – 23:00",
+          task: "",
+          status: "M",
+          outcome: ""
+        });
+        saveAllData();
+        renderBlockCards(day.blocks);
+        refreshScoreAndReports();
+        showToast("New time block added.");
+      });
+
+      // Habit Bonus Tap Buttons
+      document.querySelectorAll(".bonus-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const field = btn.getAttribute("data-bonus");
+          const val = Number(btn.getAttribute("data-val")) || 0;
+          const day = getActiveDay();
+          day[field] = val;
+          day.updatedAt = new Date().toISOString();
+          saveAllData();
+          syncBonusButtons(day);
+          refreshScoreAndReports();
+        });
+      });
+
+      // Share & Copy Buttons
+      dom.btnShareDaily.addEventListener("click", () => {
+        shareTextNative(
+          dom.dailyShareBox,
+          "Execution Mastery Club — Daily Scorecard",
+          "Copied! Paste into WhatsApp or Community."
+        );
+      });
+
+      dom.btnCopyDaily.addEventListener("click", () => {
+        copyTextToClipboard(dom.dailyShareBox, "Copied! Paste into WhatsApp or Community.");
+      });
+
+      dom.btnShareWeekly.addEventListener("click", () => {
+        shareTextNative(
+          dom.weeklyShareBox,
+          "Execution Mastery Club — Weekly Check-In",
+          "Weekly check-in copied! Paste into Community."
+        );
+      });
+
+      dom.btnCopyWeekly.addEventListener("click", () => {
+        copyTextToClipboard(dom.weeklyShareBox, "Weekly check-in copied! Paste into Community.");
+      });
+
+      // Reset Confirmation Helpers
+      function askInlineConfirm(msg, callback) {
+        pendingResetAction = callback;
+        dom.inlineConfirmMsg.textContent = msg;
+        dom.inlineConfirmBox.classList.add("open");
+      }
+
+      function hideInlineConfirm() {
+        pendingResetAction = null;
+        dom.inlineConfirmBox.classList.remove("open");
+      }
+
+      dom.btnResetDefault.addEventListener("click", () => {
+        askInlineConfirm("Replace today's blocks with the default 05:00 AM – 10:30 PM schedule?", () => {
+          appData.days[selectedDate] = createDayRecord(DEFAULT_SCHEDULE);
+          saveAllData();
+          renderAll();
+          showToast("Default schedule restored.");
+        });
+      });
+
+      dom.btnResetMinimal.addEventListener("click", () => {
+        askInlineConfirm("Switch today to a Minimum Viable 3-Block Reset Day?", () => {
+          appData.days[selectedDate] = createDayRecord(MINIMAL_RESET_SCHEDULE);
+          saveAllData();
+          renderAll();
+          showToast("3-Block Reset Day loaded.");
+        });
+      });
+
+      dom.btnConfirmProceed.addEventListener("click", () => {
+        if (typeof pendingResetAction === "function") {
+          pendingResetAction();
+        }
+        hideInlineConfirm();
+      });
+
+      dom.btnConfirmCancel.addEventListener("click", hideInlineConfirm);
+
+      // Copyable JSON Backup & Restore
+      dom.btnGenBackup.addEventListener("click", () => {
+        dom.backupJsonBox.value = JSON.stringify(appData);
+        copyTextToClipboard(dom.backupJsonBox, "Backup code copied! Save it in Notes or WhatsApp.");
+      });
+
+      dom.btnRestoreBackup.addEventListener("click", () => {
+        const raw = (dom.backupJsonBox.value || "").trim();
+        if (!raw) {
+          showToast("Paste your saved backup JSON code into the box first.");
+          return;
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object" || !parsed.days) {
+            throw new Error("Invalid format");
+          }
+          appData.memberName = parsed.memberName || appData.memberName || "";
+          appData.days = { ...appData.days, ...parsed.days };
+          saveAllData();
+          renderAll();
+          showToast("All saved days restored successfully!");
+        } catch (err) {
+          showToast("Invalid backup code. Please check the pasted JSON.");
+        }
+      });
+
+      // Theme Toggle
+      function initTheme() {
+        const saved = safeGetItem(THEME_KEY);
+        if (saved === "light") {
+          document.body.classList.add("light-mode");
+          dom.btnThemeTop.textContent = "🌙";
+        } else {
+          document.body.classList.remove("light-mode");
+          dom.btnThemeTop.textContent = "☀️";
+        }
+      }
+
+      dom.btnThemeTop.addEventListener("click", () => {
+        const isLight = document.body.classList.toggle("light-mode");
+        safeSetItem(THEME_KEY, isLight ? "light" : "dark");
+        dom.btnThemeTop.textContent = isLight ? "🌙" : "☀️";
+      });
+
+      /* ----------------------------------------------------------------------
+         10. BOOTSTRAP APPLICATION
+         ---------------------------------------------------------------------- */
+      detectStorageSupport();
+      if (!isPersistentStorageAvailable) {
+        dom.sandboxBanner.classList.add("visible");
+      }
+      initTheme();
+      loadAllData();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
